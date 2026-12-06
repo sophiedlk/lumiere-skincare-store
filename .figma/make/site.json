@@ -1,0 +1,10 @@
+{
+  "description": "Shop premium skincare and beauty products through an elegant, easy-to-navigate online boutique designed for customers seeking a refined luxury shopping experience.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
