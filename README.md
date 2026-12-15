@@ -1,388 +1,180 @@
-\# LUMIÈRE — Premium Skincare E-commerce Website
 
+# LUMIÈRE — Premium Skincare E-commerce Website
 
+A modern, elegant, and responsive e-commerce experience for a premium skincare brand.
 
-A modern, elegant, and responsive e-commerce experience for a premium skincare brand. LUMIÈRE combines a refined visual identity with practical shopping features, creating a smooth and intuitive experience across desktop and mobile devices.
+**Live Demo:** [View Website](https://lumiere-skincare-five.vercel.app/)
 
+**GitHub Repository:** [Source Code](https://github.com/sophiedlk/lumiere-skincare-store)
 
+---
 
-\*\*Live Demo:\*\* https://lumiere-skincare-five.vercel.app/  
-
-\*\*GitHub Repository:\*\* https://github.com/sophiedlk/lumiere-skincare-store
-
-
-
-\---
-
-
-
-\## Overview
-
-
+## Overview
 
 LUMIÈRE is a frontend e-commerce project designed and developed for a fictional luxury skincare brand.
 
+The project focuses on building a polished online shopping experience, from product discovery to cart management and a demo checkout flow.
 
+## Features
 
-The project focuses on building a polished online shopping experience, from product discovery to cart management and a demo checkout flow. It also includes interactive features such as wishlists, customer reviews, product search, and account-related interfaces.
+### Shopping Experience
+- Responsive homepage.
+- Product catalog with search functionality.
+- Product filtering, sorting, and pagination.
+- Individual product pages and image galleries.
+- Shopping cart with quantity management.
+- Shipping options and order summary.
+- Demo checkout flow.
 
+### User Interaction
+- Add and remove products from the wishlist.
+- Wishlist persistence using localStorage.
+- Customer review submission form.
+- Star ratings and review display.
+- Account and order-related interfaces.
+- Client-side data persistence.
 
+### Design & Responsiveness
+- Premium skincare-inspired visual identity.
+- Responsive desktop and mobile layouts.
+- Consistent typography, spacing, and color system.
+- Reusable React components.
 
-The visual direction is built around a minimal, editorial aesthetic, using warm neutral colors, elegant typography, and carefully structured layouts.
+## Tech Stack
 
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS 4
+- HTML5
+- CSS3
+- localStorage
+- Git & GitHub
+- Vercel
 
-
-\## Features
-
-
-
-\### Shopping Experience
-
-\- Responsive homepage with featured products and brand sections.
-
-\- Product catalog with search functionality.
-
-\- Product filtering, sorting, and pagination.
-
-\- Individual product pages with product details and image galleries.
-
-\- Shopping cart with quantity management.
-
-\- Shipping options and order summary.
-
-\- Demo checkout flow.
-
-
-
-\### User Interaction
-
-\- Add and remove products from the wishlist.
-
-\- Wishlist data persistence using localStorage.
-
-\- Customer review submission form.
-
-\- Star ratings and review display.
-
-\- Account interface for profile and order-related information.
-
-\- Client-side persistence for supported user data.
-
-
-
-\### Design \& Responsiveness
-
-\- Premium skincare-inspired visual identity.
-
-\- Responsive layouts for desktop and mobile.
-
-\- Consistent spacing, typography, and color system.
-
-\- Reusable React components.
-
-\- Interactive navigation and shopping controls.
-
-
-
-\## Tech Stack
-
-
-
-| Technology | Purpose |
-
-|---|---|
-
-| React 19 | Component-based UI development |
-
-| TypeScript | Type safety and maintainable code |
-
-| Vite | Development server and build tooling |
-
-| Tailwind CSS 4 | Styling and responsive layouts |
-
-| HTML5 | Semantic page structure |
-
-| CSS3 | Visual styling and layout |
-
-| localStorage | Client-side data persistence |
-
-| Git \& GitHub | Version control and source code management |
-
-| Vercel | Deployment and hosting |
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 lumiere-skincare-store/
-
-│
-
 ├── public/
-
 │   └── img/
-
-│
-
 ├── src/
-
 │   ├── App.tsx
-
 │   ├── Home.tsx
-
 │   ├── Shop.tsx
-
 │   ├── Product.tsx
-
 │   ├── CartPages.tsx
-
 │   ├── WishlistPage.tsx
-
 │   ├── AccountPage.tsx
-
 │   ├── shared.tsx
-
 │   ├── cart.tsx
-
 │   ├── wishlist.tsx
-
 │   ├── account.ts
-
 │   └── searchProducts.ts
-
-│
-
 ├── index.html
-
 ├── package.json
-
 ├── vite.config.ts
-
 └── README.md
-
 ```
 
+*This is a simplified overview of the main project files.*
 
+## Getting Started
 
-\*Note: This is a simplified overview of the main project files.\*
+### Prerequisites
 
+- Node.js
+- npm
 
+### Installation
 
-\## Getting Started
-
-
-
-Follow these steps to run the project locally.
-
-
-
-\### Prerequisites
-
-
-
-Make sure you have installed:
-
-
-
-\- Node.js
-
-\- npm
-
-
-
-\### Installation
-
-
-
-1\. Clone the repository:
-
-
+1. Clone the repository:
 
 ```bash
-
 git clone https://github.com/sophiedlk/lumiere-skincare-store.git
-
 ```
 
-
-
-2\. Navigate to the project directory:
-
-
+2. Navigate to the project directory:
 
 ```bash
-
 cd lumiere-skincare-store
-
 ```
 
-
-
-3\. Install dependencies:
-
-
+3. Install dependencies:
 
 ```bash
-
 npm install
-
 ```
 
-
-
-4\. Start the development server:
-
-
+4. Start the development server:
 
 ```bash
-
 npm run dev
-
 ```
 
+5. Open the local URL provided by Vite.
 
-
-5\. Open the local URL provided by Vite in your browser.
-
-
-
-\### Production Build
-
-
-
-To create a production build:
-
-
+### Production Build
 
 ```bash
-
 npm run build
-
 ```
 
-
-
-To preview the production build locally:
-
-
+To preview the production build:
 
 ```bash
-
 npm run preview
-
 ```
 
+## Design System
 
+LUMIÈRE uses a warm, minimal visual identity inspired by premium skincare brands.
 
-\## Design System
-
-
-
-LUMIÈRE uses a warm, understated visual language inspired by premium skincare and editorial design.
-
-
-
-\### Color Palette
-
-
+### Color Palette
 
 | Color | Hex |
-
 |---|---|
-
 | Ivory | `#F8F5F0` |
-
 | Sand | `#E8DED2` |
-
 | Taupe | `#8B7565` |
-
 | Ink | `#292725` |
-
 | Rose | `#C99D98` |
 
+### Typography
 
+- **Inter** — Interface text and readability.
+- **Playfair Display** — Editorial headings and brand identity.
 
-\### Typography
+## Implementation Notes
 
+- Wishlist and review data are stored locally using browser localStorage.
+- Checkout is a frontend demonstration and does not process real payments.
+- Account and order-related interfaces are not connected to a production backend.
+- Real authentication and payment processing are not implemented.
 
+## Deployment
 
-\- \*\*Inter\*\* — Used for general interface text and readability.
+The project is deployed on Vercel.
 
-\- \*\*Playfair Display\*\* — Used for editorial headings and brand expression.
+**Live Website:** https://lumiere-skincare-five.vercel.app/
 
+## Future Improvements
 
+- Backend and database integration.
+- Secure user authentication.
+- Real payment gateway integration.
+- Admin dashboard.
+- Automated testing and accessibility improvements.
+- API-based product and review management.
 
-\## Implementation Notes
+## Author
 
-
-
-\- The wishlist, reviews, and other supported user data use browser localStorage for persistence.
-
-\- The checkout experience is a frontend demonstration; it does not process real payments.
-
-\- Account and order-related interfaces are demonstration features and are not connected to a production backend.
-
-\- No real authentication or payment gateway is currently implemented.
-
-
-
-\## Deployment
-
-
-
-The project is deployed using Vercel.
-
-
-
-\*\*Live Website:\*\* https://lumiere-skincare-five.vercel.app/
-
-
-
-\## Future Improvements
-
-
-
-Potential next steps for the project include:
-
-
-
-\- Integrating a backend and database.
-
-\- Implementing secure user authentication.
-
-\- Connecting a real payment gateway.
-
-\- Adding an admin dashboard for product and order management.
-
-\- Improving automated testing and accessibility.
-
-\- Adding API-based product and review management.
-
-
-
-\## Author
-
-
-
-Developed by \*\*Sophia Delkash\*\*
-
-
+**Sophia Delkash**
 
 Computer Engineering Student | Frontend Developer
 
+[GitHub Profile](https://github.com/sophiedlk)
 
+---
 
-\[GitHub](https://github.com/sophiedlk)
-
-
-
-\---
-
-
-
-\*LUMIÈRE is a portfolio project created to demonstrate frontend development, responsive interface design, and interactive e-commerce functionality.\*
-
+*LUMIÈRE is a portfolio project created to demonstrate frontend development, responsive interface design, and interactive e-commerce functionality.*
