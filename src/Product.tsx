@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Header, Footer, icons } from './shared'
 import { useCart } from './cart'
+import { useWishlist } from './wishlist'
 
 const gallery = [
   { src: '/img/serum.png', alt: 'Halo Radiance Serum bottle' },
@@ -144,10 +145,21 @@ function Info() {
   const [sub, setSub] = useState(false)
   const [open, setOpen] = useState(0)
   const [added, setAdded] = useState(false)
-  const [liked, setLiked] = useState(false)
-
   const { add } = useCart()
+const { has, toggle } = useWishlist()
 
+const wishlistId = `serum-${parseInt(sizes[size].label)}${sub ? '-sub' : ''}`
+const liked = has(wishlistId)
+
+const handleWishlist = () => {
+  toggle({
+    id: wishlistId,
+    name: 'Halo Radiance Serum',
+    note: sizes[size].label + (sub ? ' · Subscription' : ''),
+    price: unit * (sub ? 0.9 : 1),
+    img: '/img/serum.png',
+  })
+}
   const unit = sizes[size].price
   const rowRef = useRef<HTMLDivElement>(null)
   const [rowVisible, setRowVisible] = useState(true)
@@ -348,7 +360,7 @@ function Info() {
 
         <button
           type="button"
-          onClick={() => setLiked(!liked)}
+          onClick={handleWishlist}
           aria-label="Save to wishlist"
           aria-pressed={liked}
           className={`w-[52px] lg:w-[56px] h-[56px] shrink-0 border border-taupe/40 grid place-items-center hover:border-ink transition-colors ${
@@ -438,9 +450,79 @@ function Info() {
   )
 }
 
+
 function Reviews() {
+  type Review = {
+    n: string
+    loc: string
+    r: number
+    d: string
+    t: string
+    b: string
+    skin: string
+    helpful: number
+  }
+
+  const STORAGE_KEY = 'lumiere-product-reviews'
+
   const [filter, setFilter] = useState(0)
-  const list = reviews.filter((r) => !filter || r.r === filter)
+  const [showForm, setShowForm] = useState(false)
+  const [name, setName] = useState('')
+  const [rating, setRating] = useState(5)
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [skin, setSkin] = useState('Normal')
+  const [message, setMessage] = useState('')
+
+  const [userReviews, setUserReviews] = useState<Review[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  const allReviews = [...userReviews, ...reviews]
+  const list = allReviews.filter((r) => !filter || r.r === filter)
+
+  const submitReview = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const newReview: Review = {
+      n: name.trim(),
+      loc: 'Customer',
+      r: rating,
+      d: new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      }),
+      t: title.trim(),
+      b: body.trim(),
+      skin,
+      helpful: 0,
+    }
+
+    const updated = [newReview, ...userReviews]
+
+    setUserReviews(updated)
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+    } catch {
+      setMessage('Could not save your review. Please try again.')
+      return
+    }
+
+    setName('')
+    setRating(5)
+    setTitle('')
+    setBody('')
+    setSkin('Normal')
+    setShowForm(false)
+    setFilter(0)
+    setMessage('Thank you! Your review has been submitted.')
+  }
 
   return (
     <section
@@ -450,7 +532,7 @@ function Reviews() {
       <div className="text-center mb-10 lg:mb-16">
         <p className="eyebrow mb-4">Reviews</p>
         <h2 className="text-[32px] lg:text-[48px]">
-          Loved by 2,184 customers
+          Loved by {2184 + userReviews.length} customers
         </h2>
       </div>
 
@@ -464,7 +546,7 @@ function Reviews() {
             <div className="pb-2">
               <Stars n={5} size={18} />
               <p className="text-[12px] text-taupe mt-2">
-                Based on 2,184 reviews
+                Based on {2184 + userReviews.length} reviews
               </p>
             </div>
           </div>
@@ -499,9 +581,102 @@ function Reviews() {
             <p className="text-[12px] text-taupe">Brighter skin in 4 weeks*</p>
           </div>
 
-          <button type="button" className="btn btn-line mt-8 w-full">
-            Write a review
+          <button
+            type="button"
+            onClick={() => {
+              setShowForm(!showForm)
+              setMessage('')
+            }}
+            className="btn btn-line mt-8 w-full"
+          >
+            {showForm ? 'Cancel review' : 'Write a review'}
           </button>
+
+          {message && (
+            <p className="mt-4 text-[13px] text-rose">{message}</p>
+          )}
+
+          {showForm && (
+            <form onSubmit={submitReview} className="mt-6 space-y-4">
+              <div>
+                <label className="block text-[12px] mb-2">Your name</label>
+                <input
+                  required
+                  maxLength={60}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full border border-sand p-3 text-[13px] bg-transparent"
+                  placeholder="Enter your name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] mb-2">Your rating</label>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      aria-label={`${star} stars`}
+                      className={`text-2xl ${
+                        star <= rating ? 'text-rose' : 'text-sand'
+                      }`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] mb-2">Skin type</label>
+                <select
+                  value={skin}
+                  onChange={(e) => setSkin(e.target.value)}
+                  className="w-full border border-sand p-3 text-[13px] bg-transparent"
+                >
+                  {['Normal', 'Dry', 'Oily', 'Combination', 'Sensitive'].map(
+                    (option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[12px] mb-2">Review title</label>
+                <input
+                  required
+                  maxLength={100}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full border border-sand p-3 text-[13px] bg-transparent"
+                  placeholder="Summarize your experience"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] mb-2">Your review</label>
+                <textarea
+                  required
+                  minLength={10}
+                  maxLength={1000}
+                  rows={5}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  className="w-full border border-sand p-3 text-[13px] bg-transparent resize-y"
+                  placeholder="Tell us about your experience..."
+                />
+              </div>
+
+              <button type="submit" className="btn btn-dark w-full">
+                Submit review
+              </button>
+            </form>
+          )}
         </div>
 
         <div>
@@ -520,9 +695,9 @@ function Reviews() {
           </div>
 
           {list.length ? (
-            list.map((r) => (
+            list.map((r, index) => (
               <article
-                key={r.n}
+                key={`${r.n}-${r.d}-${index}`}
                 className="py-8 lg:py-9 border-b border-sand grid grid-cols-1 lg:grid-cols-[170px_1fr] gap-4 lg:gap-10"
               >
                 <div>
@@ -536,7 +711,7 @@ function Reviews() {
                     Skin: {r.skin}
                   </p>
                   <p className="text-[11px] text-rose mt-1 tracking-wide">
-                    Verified buyer
+                    {r.loc === 'Customer' ? 'Customer review' : 'Verified buyer'}
                   </p>
                 </div>
 
@@ -563,12 +738,16 @@ function Reviews() {
             ))
           ) : (
             <p className="py-16 text-center text-ink/55 text-[14px]">
-              No reviews with this rating in the highlights.
+              No reviews with this rating.
             </p>
           )}
 
           <div className="pt-10 text-center">
-            <button type="button" className="link-u">
+            <button
+              type="button"
+              onClick={() => setFilter(0)}
+              className="link-u"
+            >
               Read all reviews
             </button>
           </div>
@@ -577,6 +756,7 @@ function Reviews() {
     </section>
   )
 }
+
 
 
 export function ProductPage() {

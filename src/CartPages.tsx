@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { Header, Footer } from './shared'
 import { useCart, money, FREE_SHIPPING, type Item } from './cart'
+import { saveOrder, saveProfile, type Order, type Profile } from './account'
 
 const STD = 8
 const EXPRESS = 18
@@ -606,14 +607,42 @@ export function CheckoutPage() {
       return
     }
 
-    // Save the final amount and shipping method before clearing the cart.
-    setOrderTotal(total)
-    setOrderShipping(ship)
+    // Generate demo order number.
+const orderId = 'LM-' + Math.floor(100000 + Math.random() * 900000)
 
-    setDone('LM-' + Math.floor(100000 + Math.random() * 900000))
+// Save customer profile.
+const customer: Profile = {
+  firstName: f.first,
+  lastName: f.last,
+  email: f.email,
+  phone: f.phone,
+}
 
-    // This is only a prototype. No actual payment is processed.
-    clear()
+saveProfile(customer)
+
+// Create demo order.
+const order: Order = {
+  id: orderId,
+  date: new Date().toISOString(),
+  items: items.map((item) => ({ ...item })),
+  subtotal,
+  discount,
+  shipping: ship,
+  tax,
+  total,
+  method,
+  customer,
+}
+
+// Save order history.
+saveOrder(order)
+
+setOrderTotal(total)
+setOrderShipping(ship)
+setDone(orderId)
+
+// No actual payment is processed.
+clear()
   }
 
   const shell = (body: ReactNode) => (

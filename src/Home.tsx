@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import { Header, Footer, Icon, icons } from './shared'
 import { useCart } from './cart'
-
+import { useWishlist } from './wishlist'
 const products = [
   {
     id: 'serum-30',
@@ -135,32 +134,88 @@ function Categories() {
 }
 
 function ProductCard({ p }: { p: (typeof products)[number] }) {
-  const [liked, setLiked] = useState(false)
   const { add } = useCart()
+  const { has, toggle } = useWishlist()
+
+  const liked = has(p.id)
+
+  const handleWishlist = () => {
+  console.log('Wishlist clicked:', p.id)
+
+  toggle({
+    id: String(p.id),
+    name: p.name,
+    note: p.note.split(' · ').pop()!,
+    price: p.price,
+    img: p.img,
+  })
+
+  console.log('Wishlist toggle called')
+}
+
   return (
     <article className="group">
       <div className="relative overflow-hidden bg-sand/60 aspect-[4/5] zoom">
-        <img src={p.img} alt={p.name} className="w-full h-full object-cover mix-blend-multiply" />
-        {p.tag && <span className="absolute top-4 left-4 bg-ivory text-[10px] tracking-[0.2em] uppercase px-3 py-1.5">{p.tag}</span>}
-        <button onClick={() => setLiked(!liked)} aria-label="Save to wishlist" className={`absolute top-4 right-4 w-9 h-9 rounded-full bg-ivory grid place-items-center ${liked ? 'text-rose' : 'text-ink'}`}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.3"><path d={icons.heart} /></svg>
+        <img
+          src={p.img}
+          alt={p.name}
+          className="w-full h-full object-cover mix-blend-multiply"
+        />
+
+        {p.tag && (
+          <span className="absolute top-4 left-4 bg-ivory text-[10px] tracking-[0.2em] uppercase px-3 py-1.5">
+            {p.tag}
+          </span>
+        )}
+
+        <button
+          onClick={handleWishlist}
+          aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'}
+          aria-pressed={liked}
+          className={`absolute top-4 right-4 w-9 h-9 rounded-full bg-ivory grid place-items-center transition-colors ${
+            liked ? 'text-rose' : 'text-ink'
+          }`}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill={liked ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.3"
+          >
+            <path d={icons.heart} />
+          </svg>
         </button>
-        <button onClick={() => add({
-  id: p.id,
-  name: p.name,
-  note: p.note.split(' · ').pop()!,
-  price: p.price,
-  img: p.img
-})} className="absolute left-0 right-0 bottom-0 h-10 lg:h-12 bg-ink text-ivory text-[10px] lg:text-[11px] tracking-[0.2em] uppercase lg:translate-y-full lg:group-hover:translate-y-0 transition-transform duration-500">
+
+        <button
+          onClick={() =>
+            add({
+              id: p.id,
+              name: p.name,
+              note: p.note.split(' · ').pop()!,
+              price: p.price,
+              img: p.img,
+            })
+          }
+          className="absolute left-0 right-0 bottom-0 h-10 lg:h-12 bg-ink text-ivory text-[10px] lg:text-[11px] tracking-[0.2em] uppercase lg:translate-y-full lg:group-hover:translate-y-0 transition-transform duration-500"
+        >
           Add to bag
         </button>
       </div>
+
       <div className="mt-4 lg:mt-5 flex flex-col lg:flex-row justify-between gap-1 lg:gap-4">
         <div>
           <h3 className="text-[16px] lg:text-[19px]">{p.name}</h3>
           <p className="text-[12px] text-taupe mt-1.5">{p.note}</p>
-          <p className="text-[12px] mt-3 text-ink/70"><span className="text-rose tracking-widest">★★★★★</span> {p.rating} <span className="text-ink/40">({p.reviews.toLocaleString()})</span></p>
+          <p className="text-[12px] mt-3 text-ink/70">
+            <span className="text-rose tracking-widest">★★★★★</span> {p.rating}{' '}
+            <span className="text-ink/40">
+              ({p.reviews.toLocaleString()})
+            </span>
+          </p>
         </div>
+
         <p className="text-[15px] font-medium">${p.price}</p>
       </div>
     </article>

@@ -1,7 +1,8 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCart } from './cart'
-
+import { searchProducts } from './searchProducts'
+import { useWishlist } from './wishlist'
 // =========================================
 // ICON COMPONENT
 // =========================================
@@ -60,24 +61,43 @@ const links: [string, string][] = [
 
 export function Header() {
   const { count } = useCart()
-  const [open, setOpen] = useState(false)
+  const { count: wishlistCount } = useWishlist()
 
-  // Prevent background scrolling when mobile menu is open
+  const [open, setOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Search results
+  const filteredProducts = searchProducts.filter((product) => {
+    const searchText = query.trim().toLowerCase()
+
+    if (!searchText) return false
+
+    return (
+      product.name.toLowerCase().includes(searchText) ||
+      product.category.toLowerCase().includes(searchText) ||
+      product.benefit.toLowerCase().includes(searchText)
+    )
+  })
+
+  // Prevent background scrolling
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    document.body.style.overflow =
+      open || searchOpen ? 'hidden' : ''
 
     return () => {
       document.body.style.overflow = ''
     }
-  }, [open])
+  }, [open, searchOpen])
 
-  // Close mobile menu with Escape key
+  // Close menus with Escape
   useEffect(() => {
-    if (!open) return
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
+        setSearchOpen(false)
       }
     }
 
@@ -86,7 +106,40 @@ export function Header() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [open])
+  }, [])
+
+  // Focus search input when modal opens
+  useEffect(() => {
+    if (searchOpen) {
+      const timer = window.setTimeout(() => {
+        searchInputRef.current?.focus()
+      }, 100)
+
+      return () => window.clearTimeout(timer)
+    }
+  }, [searchOpen])
+
+  // Open search
+  const handleOpenSearch = () => {
+    setOpen(false)
+    setQuery('')
+    setSearchOpen(true)
+  }
+
+  // Close search
+  const handleCloseSearch = () => {
+    setSearchOpen(false)
+    setQuery('')
+  }
+
+  // Select a product
+  const handleSelectProduct = (productName: string) => {
+    setSearchOpen(false)
+    setQuery('')
+
+    window.location.hash =
+      `#/shop?search=${encodeURIComponent(productName)}`
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-ivory/95 backdrop-blur border-b border-sand">
@@ -146,40 +199,54 @@ export function Header() {
           LUMIÈRE
         </a>
 
-        {/* Header Actions */}
+                {/* Header Actions */}
 
-        <div className="flex gap-1 lg:gap-6 justify-self-end items-center -mr-2 lg:mr-0">
+        <div className="flex gap-0.5 lg:gap-6 justify-self-end items-center -mr-2 lg:mr-0">
 
+          {/* Search */}
           <button
-            aria-label="Search"
-            className="w-10 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
+            aria-label="Search products"
+            aria-expanded={searchOpen}
+            onClick={handleOpenSearch}
+            className="w-9 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
           >
             <Icon d={icons.search} />
           </button>
 
-          <button
-            aria-label="Account"
-            className="hidden lg:block hover:text-taupe transition-colors"
-          >
-            <Icon d={icons.user} />
-          </button>
+          {/* Account */}
+          <a
+  href="#/account"
+  aria-label="Account"
+  className="w-9 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
+>
+  <Icon d={icons.user} />
+</a>
 
-          <button
-            aria-label="Wishlist"
-            className="hidden lg:block hover:text-taupe transition-colors"
+          {/* Wishlist */}
+          <a
+            href="#/wishlist"
+            aria-label={`Wishlist, ${wishlistCount} items`}
+            className="relative w-9 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
           >
             <Icon d={icons.heart} />
-          </button>
 
+            {wishlistCount > 0 && (
+              <span className="absolute top-0 right-0 lg:-top-2 lg:-right-2 bg-rose text-ink text-[9px] min-w-4 h-4 px-1 rounded-full grid place-items-center font-medium">
+                {wishlistCount}
+              </span>
+            )}
+          </a>
+
+          {/* Cart */}
           <a
             href="#/cart"
             aria-label={`Bag, ${count} items`}
-            className="relative w-10 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
+            className="relative w-9 h-10 lg:w-auto lg:h-auto grid place-items-center hover:text-taupe transition-colors"
           >
             <Icon d={icons.bag} />
 
             {count > 0 && (
-              <span className="absolute top-1 right-0 lg:-top-1.5 lg:-right-2 bg-rose text-ink text-[9px] min-w-4 h-4 px-1 rounded-full grid place-items-center font-medium">
+              <span className="absolute top-0 right-0 lg:-top-1.5 lg:-right-2 bg-rose text-ink text-[9px] min-w-4 h-4 px-1 rounded-full grid place-items-center font-medium">
                 {count}
               </span>
             )}
@@ -191,13 +258,13 @@ export function Header() {
       {/* Mobile Navigation */}
 
       <div
-    id="mobile-navigation"
-  className={`lg:hidden fixed inset-0 z-[60] bg-ivory flex flex-col transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${
-    open ? 'translate-x-0' : '-translate-x-full'
-  }`}
-  aria-hidden={!open}
-  inert={!open}
->
+        id="mobile-navigation"
+        className={`lg:hidden fixed inset-0 z-[60] bg-ivory flex flex-col transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        aria-hidden={!open}
+        inert={!open}
+      >
 
         {/* Mobile Menu Header */}
 
@@ -250,22 +317,28 @@ export function Header() {
           <div className="mt-10 space-y-4 text-[14px]">
 
             <a
-              href="#"
-              tabIndex={open ? 0 : -1}
-              className="flex items-center gap-3"
-            >
-              <Icon d={icons.user} size={18} />
-              Account
-            </a>
-
+  href="#/account"
+  onClick={() => setOpen(false)}
+  tabIndex={open ? 0 : -1}
+  className="flex items-center gap-3"
+>
+  <Icon d={icons.user} size={18} />
+  Account
+</a>
             <a
-              href="#"
-              tabIndex={open ? 0 : -1}
-              className="flex items-center gap-3"
-            >
-              <Icon d={icons.heart} size={18} />
-              Wishlist
-            </a>
+  href="#/wishlist"
+  onClick={() => setOpen(false)}
+  tabIndex={open ? 0 : -1}
+  className="flex items-center gap-3"
+>
+  <Icon d={icons.heart} size={18} />
+  Wishlist
+  {wishlistCount > 0 && (
+    <span className="text-[11px] text-taupe">
+      ({wishlistCount})
+    </span>
+  )}
+</a>
 
           </div>
         </nav>
@@ -283,6 +356,205 @@ export function Header() {
         </div>
 
       </div>
+
+      {/* ========================================= */}
+      {/* SEARCH MODAL */}
+      {/* ========================================= */}
+
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-ink/40 backdrop-blur-sm flex items-start justify-center px-4 pt-[8vh] lg:pt-[12vh]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCloseSearch()
+            }
+          }}
+        >
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search products"
+            className="w-full max-w-[680px] max-h-[80vh] overflow-hidden bg-ivory shadow-2xl flex flex-col"
+          >
+
+            {/* Search Header */}
+
+            <div className="px-5 lg:px-8 pt-6 pb-5 border-b border-sand">
+
+              <div className="flex items-center justify-between mb-6">
+
+                <p className="eyebrow">
+                  DISCOVER LUMIÈRE
+                </p>
+
+                <button
+                  onClick={handleCloseSearch}
+                  aria-label="Close search"
+                  className="w-9 h-9 grid place-items-center hover:text-taupe transition-colors"
+                >
+                  <Icon d={icons.close} size={22} />
+                </button>
+
+              </div>
+
+              {/* Search Input */}
+
+              <div className="flex items-center gap-3 border-b border-ink pb-3">
+
+                <Icon d={icons.search} size={22} />
+
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === 'Enter' &&
+                      filteredProducts.length > 0
+                    ) {
+                      handleSelectProduct(filteredProducts[0].name)
+                    }
+                  }}
+                  placeholder="Search products, ingredients..."
+                  aria-label="Search products"
+                  className="flex-1 min-w-0 bg-transparent outline-none text-[15px] lg:text-[16px] placeholder:text-taupe/70"
+                />
+
+                {query && (
+                  <button
+                    onClick={() => setQuery('')}
+                    className="text-[11px] uppercase tracking-wider text-taupe hover:text-ink"
+                  >
+                    Clear
+                  </button>
+                )}
+
+              </div>
+
+            </div>
+
+            {/* Search Results */}
+
+            <div className="overflow-y-auto flex-1 px-5 lg:px-8 py-6">
+
+              {!query.trim() && (
+                <div>
+                  <p className="eyebrow mb-5">
+                    POPULAR CATEGORIES
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {['Serums', 'Moisturisers', 'Cleansers', 'Masks', 'Sun Care'].map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => setQuery(category)}
+                        className="px-4 py-2 border border-sand text-[12px] hover:bg-ink hover:text-ivory transition-colors"
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="mt-8 text-[13px] text-taupe font-light">
+                    Search our collection of skincare essentials.
+                  </p>
+                </div>
+              )}
+
+              {query.trim() && filteredProducts.length > 0 && (
+                <div>
+
+                  <div className="flex items-center justify-between mb-5">
+                    <p className="eyebrow">
+                      SEARCH RESULTS
+                    </p>
+
+                    <span className="text-[11px] text-taupe">
+                      {filteredProducts.length} products
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+
+                    {filteredProducts.map((product) => (
+                      <button
+                        key={product.id}
+                        onClick={() => handleSelectProduct(product.name)}
+                        className="w-full flex items-center gap-4 text-left group"
+                      >
+
+                        <div className="w-[76px] h-[88px] lg:w-[88px] lg:h-[100px] bg-[#eee9e1] shrink-0 overflow-hidden">
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+
+                          <p className="text-[10px] uppercase tracking-[0.16em] text-taupe mb-2">
+                            {product.category}
+                          </p>
+
+                          <p className="font-serif text-[17px] lg:text-[19px] leading-snug group-hover:text-taupe transition-colors">
+                            {product.name}
+                          </p>
+
+                          <p className="text-[12px] text-taupe mt-1">
+                            {product.benefit}
+                          </p>
+
+                          <p className="text-[13px] mt-2">
+                            ${product.price.toFixed(2)}
+                          </p>
+
+                        </div>
+
+                        <span className="text-taupe group-hover:translate-x-1 transition-transform">
+                          <Icon d={icons.arrow} size={18} />
+                        </span>
+
+                      </button>
+                    ))}
+
+                  </div>
+                </div>
+              )}
+
+              {query.trim() && filteredProducts.length === 0 && (
+                <div className="py-12 text-center">
+
+                  <div className="mb-4 flex justify-center text-taupe">
+                    <Icon d={icons.search} size={30} />
+                  </div>
+
+                  <p className="font-serif text-[22px]">
+                    No products found
+                  </p>
+
+                  <p className="text-[13px] text-taupe mt-2">
+                    Try another product name or ingredient.
+                  </p>
+
+                </div>
+              )}
+
+            </div>
+
+            {/* Search Footer */}
+
+            <div className="px-5 lg:px-8 py-4 border-t border-sand flex items-center justify-between text-[10px] tracking-[0.12em] uppercase text-taupe">
+              <span>LUMIÈRE PARIS</span>
+              <span>Thoughtful skincare, timeless beauty</span>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </header>
   )
 }

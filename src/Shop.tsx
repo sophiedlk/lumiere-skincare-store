@@ -3,7 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Header, Footer, icons } from './shared'
 import { useCart } from './cart'
 
-type Cat = 'Serums' | 'Moisturisers' | 'Cleansers' | 'Masks' | 'Sun Care'
+type Cat =
+  | 'Serums'
+  | 'Moisturisers'
+  | 'Cleansers'
+  | 'Masks'
+  | 'Sun Care'
 
 type Product = {
   id: number
@@ -319,6 +324,16 @@ const Check = ({
 )
 
 export function Shop() {
+  const getSearchQuery = () => {
+    const hash = window.location.hash
+    const queryString = hash.split('?')[1] ?? ''
+
+    return new URLSearchParams(queryString)
+      .get('search')
+      ?.trim() ?? ''
+  }
+
+  const [searchQuery, setSearchQuery] = useState(getSearchQuery)
   const [cat, setCat] = useState<'All' | Cat>('All')
   const [selRanges, setSelRanges] = useState<number[]>([])
   const [maxPrice, setMaxPrice] = useState(130)
@@ -328,6 +343,20 @@ export function Shop() {
   const [shown, setShown] = useState(PAGE)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
+  // Update search results when the URL hash changes.
+  useEffect(() => {
+    const handleHashChange = () => {
+      setSearchQuery(getSearchQuery())
+      setShown(PAGE)
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange)
+    }
+  }, [])
+
   const reset = () => {
     setCat('All')
     setSelRanges([])
@@ -336,11 +365,30 @@ export function Shop() {
     setSort('featured')
     setSortOpen(false)
     setShown(PAGE)
+    setSearchQuery('')
+
+    if (window.location.hash.includes('?search=')) {
+      window.location.hash = '#/shop'
+    }
   }
 
+  const clearSearch = () => {
+    setSearchQuery('')
+    setShown(PAGE)
+
+    if (window.location.hash.includes('?search=')) {
+      window.location.hash = '#/shop'
+    }
+  }
+
+  // Search, filter and sort products.
   const list = useMemo(() => {
     const filtered = catalog.filter(
       (p) =>
+        (!searchQuery ||
+          [p.name, p.cat, p.benefit].some((value) =>
+            value.toLowerCase().includes(searchQuery.toLowerCase())
+          )) &&
         (cat === 'All' || p.cat === cat) &&
         p.price <= maxPrice &&
         (!selRanges.length ||
@@ -359,9 +407,18 @@ export function Shop() {
     }
 
     return [...filtered].sort(by[sort])
-  }, [cat, selRanges, maxPrice, minRating, sort])
+  }, [cat, selRanges, maxPrice, minRating, sort, searchQuery])
 
   const chips: { label: string; clear: () => void }[] = [
+    ...(searchQuery
+      ? [
+          {
+            label: `Search: ${searchQuery}`,
+            clear: clearSearch,
+          },
+        ]
+      : []),
+
     ...(cat !== 'All'
       ? [{ label: cat, clear: () => setCat('All') }]
       : []),
